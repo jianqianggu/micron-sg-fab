@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micron Singapore · Fab 10 3D NAND Wafer Process</title>
+<style>
+  :root{
+    --bg:#0a0e14; --panel:#121824; --panel2:#0f1420; --line:#1e2836;
+    --fg:#e6edf3; --muted:#8b98a9; --accent:#4aa8ff; --accent2:#7c5cff;
+    --ok:#3fb950; --warn:#d29922; --cu:#c98a5b; --ox:#7fb0e0; --ni:#c07ad6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+  header{margin-bottom:22px}
+  .eyebrow{color:var(--accent);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+  h1{font-size:26px;margin:6px 0 4px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px;line-height:1.5;max-width:760px}
+  .sub b{color:var(--fg)}
+  .note{margin-top:10px;font-size:12px;color:var(--warn);background:rgba(210,153,34,.08);border:1px solid rgba(210,153,34,.25);border-radius:8px;padding:8px 12px;max-width:760px}
+
+  .stage{position:relative;background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .scene{width:100%;height:auto;display:block}
+
+  .hud{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line);background:var(--panel2)}
+  .stepnum{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;font-size:14px;min-width:52px}
+  .steptitle{font-weight:600;font-size:16px}
+  .stepdesc{color:var(--muted);font-size:13px;line-height:1.5;flex:1}
+  .controls{display:flex;gap:8px}
+  button{background:#1a2333;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;transition:.15s}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  button.primary{background:var(--accent);color:#04121f;border-color:var(--accent);font-weight:600}
+  button.primary:hover{background:#6bbcff;color:#04121f}
+
+  .progress{position:absolute;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .4s linear;z-index:5}
+
+  .rail{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+  .chip{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--panel);cursor:pointer;transition:.15s;white-space:nowrap}
+  .chip:hover{color:var(--fg);border-color:var(--accent)}
+  .chip.on{color:#04121f;background:var(--accent);border-color:var(--accent);font-weight:600}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+  footer{margin-top:24px;color:var(--muted);font-size:12px;line-height:1.6}
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  /* animations */
+  @keyframes flow{to{stroke-dashoffset:-40}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(74,168,255,0))}50%{filter:drop-shadow(0 0 10px rgba(74,168,255,.7))}}
+  .anim{opacity:0;transition:opacity .5s}
+  .anim.show{opacity:1}
+  .dash{stroke-dasharray:8 6;animation:flow 1s linear infinite}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Micron · North Coast Wafer Fab Park, Singapore</div>
+    <h1>How a Wafer Is Made — Fab 10 (3D NAND)</h1>
+    <p class="sub">A simplified, animated walkthrough of the wafer flow at Micron's Singapore 3D NAND campus. A silicon <b>ingot</b> becomes thousands of <b>memory cells stacked in 3D</b>, then gets sliced, tested, and packaged. Watch the process move step by step.</p>
+    <div class="note">⚠ Micron Singapore builds <b>3D NAND flash</b> (+ HBM packaging), not DRAM. DRAM is made at Boise, Lehi, Manassas &amp; Hiroshima. Capacities are industry estimates — Micron doesn't publish per-site wafer starts.</div>
+  </header>
+
+  <div class="stage">
+    <div class="progress" id="prog"></div>
+    <svg class="scene" viewBox="0 0 1080 460" role="img" aria-label="Animated 3D NAND wafer process">
+      <defs>
+        <linearGradient id="si" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3a4658"/><stop offset="1" stop-color="#232c3a"/>
+        </linearGradient>
+        <linearGradient id="ingot" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#2b3546"/><stop offset=".5" stop-color="#4a5a72"/><stop offset="1" stop-color="#2b3546"/>
+        </linearGradient>
+        <radialGradient id="waferg" cx=".5" cy=".4" r=".7">
+          <stop offset="0" stop-color="#5a6b84"/><stop offset="1" stop-color="#2a3444"/>
+        </radialGradient>
+      </defs>
+
+      <!-- baseline floor -->
+      <line x1="40" y1="400" x2="1040" y2="400" stroke="#1e2836" stroke-width="2"/>
+
+      <!-- STEP 1: Ingot -->
+      <g class="anim" data-step="0" transform="translate(90,150)">
+        <rect x="0" y="0" width="70" height="200" rx="34" fill="url(#ingot)" stroke="#556" stroke-width="1.5"/>
+        <ellipse cx="35" cy="8" rx="35" ry="9" fill="#5a6b84"/>
+        <text x="35" y="230" text-anchor="middle" fill="#8b98a9" font-size="12">Ingot</text>
+        <text x="35" y="248" text-anchor="middle" fill="#5a6675" font-size="10">single-crystal Si</text>
+      </g>
+
+      <!-- STEP 2: Slicing -->
+      <g class="anim" data-step="1" transform="translate(230,180)">
+        <circle cx="45" cy="60" r="46" fill="none" stroke="#4aa8ff" stroke-width="3" stroke-dasharray="6 8" style="transform-origin:45px 60px;animation:spin 3s linear infinite"/>
+        <rect x="20" y="40" width="50" height="40" rx="3" fill="url(#si)" stroke="#556"/>
+        <text x="45" y="140" text-anchor="middle" fill="#8b98a9" font-size="12">Slice</text>
+        <text x="45" y="158" text-anchor="middle" fill="#5a6675" font-size="10">diamond wire</text>
+      </g>
+
+      <!-- STEP 3: Bare wafer -->
+      <g class="anim" data-step="2" transform="translate(360,170)">
+        <g style="animation:bob 3s ease-in-out infinite">
+          <circle cx="60" cy="60" r="58" fill="url(#waferg)" stroke="#6b7c96" stroke-width="2"/>
+          <circle cx="60" cy="60" r="58" fill="none" stroke="#4aa8ff" stroke-width="1" opacity=".4"/>
+          <path d="M60 2 A58 58 0 0 1 118 60" fill="none" stroke="#8fb8e8" stroke-width="2" opacity=".5"/>
+          <line x1="60" y1="112" x2="60" y2="122" stroke="#0a0e14" stroke-width="6"/>
+        </g>
+        <text x="60" y="150" text-anchor="middle" fill="#8b98a9" font-size="12">Polished wafer</text>
+        <text x="60" y="168" text-anchor="middle" fill="#5a6675" font-size="10">300 mm blank</text>
+      </g>
+
+      <!-- STEP 4: Layer stack (the 3D NAND core) -->
+      <g class="anim" data-step="3" transform="translate(520,120)">
+        <rect x="0" y="150" width="150" height="14" fill="#3a4658"/>
+        <g id="stack"></g>
+        <text x="75" y="190" text-anchor="middle" fill="#8b98a9" font-size="12">Alternate layers</text>
+        <text x="75" y="208" text-anchor="middle" fill="#5a6675" font-size="10">oxide / nitride ×100+</text>
+      </g>
+
+      <!-- STEP 5: Channel hole etch -->
+      <g class="anim" data-step="4" transform="translate(700,120)">
+        <rect x="0" y="150" width="120" height="14" fill="#3a4658"/>
+        <g id="stack2"></g>
+        <g id="hole">
+          <rect x="52" y="20" width="16" height="140" fill="#0a0e14" stroke="#4aa8ff" stroke-width="1.5" style="animation:glow 2s ease-in-out infinite"/>
+          <path d="M60 20 L60 150" stroke="#4aa8ff" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
+        </g>
+        <text x="60" y="190" text-anchor="middle" fill="#8b98a9" font-size="12">Channel hole</text>
+        <text x="60" y="208" text-anchor="middle" fill="#5a6675" font-size="10">deep etch ~60:1</text>
+      </g>
+
+      <!-- STEP 6: String + word lines -->
+      <g class="anim" data-step="5" transform="translate(860,120)">
+        <rect x="0" y="150" width="120" height="14" fill="#3a4658"/>
+        <g id="stack3"></g>
+        <rect x="54" y="18" width="12" height="132" fill="#2a3444" stroke="#7c5cff" stroke-width="1.5"/>
+        <g id="wl"></g>
+        <text x="60" y="190" text-anchor="middle" fill="#8b98a9" font-size="12">Word lines</text>
+        <text x="60" y="208" text-anchor="middle" fill="#5a6675" font-size="10">gate + control</text>
+      </g>
+
+      <!-- STEP 7: Wafer test -->
+      <g class="anim" data-step="6" transform="translate(980,180)">
+        <circle cx="0" cy="60" r="52" fill="url(#waferg)" stroke="#6b7c96" stroke-width="2"/>
+        <g id="die"></g>
+        <text x="0" y="145" text-anchor="middle" fill="#8b98a9" font-size="12">Probe / test</text>
+        <text x="0" y="163" text-anchor="middle" fill="#5a6675" font-size="10">map good die</text>
+      </g>
+
+      <!-- STEP 8: Package -->
+      <g class="anim" data-step="7" transform="translate(560,300)">
+        <rect x="0" y="20" width="120" height="60" rx="6" fill="#1a2333" stroke="#4aa8ff" stroke-width="1.5"/>
+        <rect x="14" y="34" width="92" height="10" rx="2" fill="#7c5cff" opacity=".8"/>
+        <rect x="14" y="48" width="92" height="10" rx="2" fill="#7c5cff" opacity=".6"/>
+        <rect x="14" y="62" width="92" height="10" rx="2" fill="#7c5cff" opacity=".4"/>
+        <g id="balls"></g>
+        <text x="60" y="105" text-anchor="middle" fill="#8b98a9" font-size="12">Stack &amp; package</text>
+        <text x="60" y="123" text-anchor="middle" fill="#5a6675" font-size="10">HBM / NAND pkg</text>
+      </g>
+    </svg>
+
+    <div class="hud">
+      <div class="stepnum" id="stepnum">STEP 1/8</div>
+      <div style="flex:1">
+        <div class="steptitle" id="steptitle">Silicon ingot</div>
+        <div class="stepdesc" id="stepdesc">Pull a single-crystal silicon cylinder. This is the raw material every wafer starts from.</div>
+      </div>
+      <div class="controls">
+        <button id="prev">◀ Prev</button>
+        <button class="primary" id="play">▶ Play</button>
+        <button id="next">Next ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rail" id="rail"></div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:var(--ox)"></i>Oxide (SiO₂)</span>
+    <span><i class="sw" style="background:var(--ni)"></i>Nitride (Si₃N₄)</span>
+    <span><i class="sw" style="background:var(--cu)"></i>Word line / metal</span>
+    <span><i class="sw" style="background:var(--accent2)"></i>Channel / stack</span>
+  </div>
+
+  <footer>
+    Simplified educational diagram. Real 3D NAND uses hundreds of alternating layers, extreme-aspect-ratio etching, and charge-trap cells.
+    Sources: <a href="https://www.mti.gov.sg/newsroom/speech-by-minister-lim-hng-kiang--at-the-groundbreaking-ceremony-for-the-expansion-of-micron-s-nand-flash-memory-fabrication-facility-at-1-north-coast-drive">MTI Singapore</a>,
+    <a href="https://www.tomshardware.com/pc-components/ssds/micron-starts-building-new-3d-nand-fab-in-singapore-fab-10b-promises-to-more-than-double-the-companys-local-flash-production-capacity">Tom's Hardware</a>,
+    <a href="https://www.trendforce.com/news/2026/01/27/news-micron-launches-24-billion-nand-expansion-in-singapore-wafer-output-slated-for-2028/">TrendForce</a>.
+  </footer>
+</div>
+
+<script>
+const steps=[
+ {t:"Silicon ingot",d:"Pull a single-crystal silicon cylinder (Czochralski). Dope it, then it becomes the raw material for every wafer."},
+ {t:"Slice the ingot",d:"A thin diamond-wire saw cuts the ingot into thin discs. Losses here are tiny — kerf is under a millimetre."},
+ {t:"Polish to a mirror",d:"Grind, polish and clean the disc into a defect-free 300 mm blank. This is the 'bare wafer' that enters the fab."},
+ {t:"Deposit the stack",d:"The heart of 3D NAND: alternately deposit oxide and nitride — 100+ layers. More layers = more bits per wafer."},
+ {t:"Etch the channel hole",d:"Bore a near-perfect vertical hole through the whole stack (~60:1 depth ratio). This becomes the memory string."},
+ {t:"Form word lines",d:"Fill the hole with a channel, wrap it in a charge-trap layer, and add metal word lines that gate each layer."},
+ {t:"Probe & test",d:"Probe every die on the wafer, map which are good, and mark the bad ones before cutting."},
+ {t:"Dice & package",d:"Slice the wafer into individual dies, then stack/package them (NAND packages, or HBM for AI memory)."}
+];
+let cur=0, playing=false, timer=null;
+const scene=document.querySelectorAll('.anim');
+const rail=document.getElementById('rail');
+
+// build layer stacks
+function fillStack(id,layers,w){
+  const g=document.getElementById(id); if(!g) return;
+  let y=150;
+  for(let i=0;i<layers;i++){
+    const ox=i%2===0;
+    const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x',0); r.setAttribute('width',w);
+    r.setAttribute('y',y-6); r.setAttribute('height',6);
+    r.setAttribute('fill',ox?'#7fb0e0':'#c07ad6'); r.setAttribute('opacity','.85');
+    g.appendChild(r); y-=6;
+  }
+}
+fillStack('stack',18,150); fillStack('stack2',18,120); fillStack('stack3',18,120);
+
+// word lines on step 6
+(function(){const g=document.getElementById('wl');let y=30;for(let i=0;i<9;i++){const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',-6);r.setAttribute('y',y);r.setAttribute('width',132);r.setAttribute('height',3);r.setAttribute('fill','#c98a5b');r.setAttribute('opacity','.8');g.appendChild(r);y+=13;}})();
+
+// die map on step 7 (seeded so it renders identically each load)
+(function(){let s=42;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};const g=document.getElementById('die');for(let i=0;i<40;i++){const a=rnd()*Math.PI*2,rr=rnd()*44;const x=Math.cos(a)*rr,y=60+Math.sin(a)*rr;const ok=rnd()>.3;const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',x-3);r.setAttribute('y',y-3);r.setAttribute('width',6);r.setAttribute('height',6);r.setAttribute('fill',ok?'#3fb950':'#d29922');r.setAttribute('opacity','.9');g.appendChild(r);}})();
+
+// solder balls on step 8
+(function(){const g=document.getElementById('balls');for(let i=0;i<10;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',12+i*11);c.setAttribute('cy',86);c.setAttribute('r',3);c.setAttribute('fill','#c98a5b');g.appendChild(c);}})();
+
+// rail chips
+steps.forEach((s,i)=>{const c=document.createElement('div');c.className='chip';c.textContent=(i+1)+'. '+s.t;c.onclick=()=>{go(i);stop();};rail.appendChild(c);});
+
+function render(){
+  scene.forEach(el=>{const on=+el.dataset.step===cur;el.classList.toggle('show',on);});
+  document.getElementById('stepnum').textContent='STEP '+(cur+1)+'/'+steps.length;
+  document.getElementById('steptitle').textContent=steps[cur].t;
+  document.getElementById('stepdesc').textContent=steps[cur].d;
+  document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('on',i===cur));
+  document.getElementById('prog').style.width=((cur+1)/steps.length*100)+'%';
+}
+function go(i){cur=(i+steps.length)%steps.length;render();}
+function next(){go(cur+1);} function prev(){go(cur-1);}
+function play(){if(playing){stop();return;}playing=true;document.getElementById('play').textContent='❚❚ Pause';timer=setInterval(()=>{if(cur===steps.length-1){stop();}else{next();}},2600);}
+function stop(){playing=false;clearInterval(timer);document.getElementById('play').textContent='▶ Play';}
+
+document.getElementById('next').onclick=()=>{next();stop();};
+document.getElementById('prev').onclick=()=>{prev();stop();};
+document.getElementById('play').onclick=play;
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){next();stop();}if(e.key==='ArrowLeft'){prev();stop();}if(e.key===' '){e.preventDefault();play();}});
+render();
+</script>
+</body>
+</html>
