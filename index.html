@@ -3,171 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Micron Singapore · Fab 10 3D NAND Wafer Process</title>
+<title>Micron Singapore · Fab 10 — Full 3D NAND Process Flow</title>
 <style>
   :root{
     --bg:#0a0e14; --panel:#121824; --panel2:#0f1420; --line:#1e2836;
     --fg:#e6edf3; --muted:#8b98a9; --accent:#4aa8ff; --accent2:#7c5cff;
-    --ok:#3fb950; --warn:#d29922; --cu:#c98a5b; --ox:#7fb0e0; --ni:#c07ad6;
+    --ok:#3fb950; --warn:#d29922; --err:#f85149;
+    --ox:#7fb0e0; --ni:#8f6ad6; --poly:#55627a; --w:#9aa7b8; --cu:#d98e4a;
+    --pr:#e0679a; --ntype:#3fb950; --ptype:#d29922;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
-  header{margin-bottom:22px}
+  .wrap{max-width:1120px;margin:0 auto;padding:26px 20px 60px}
   .eyebrow{color:var(--accent);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
-  h1{font-size:26px;margin:6px 0 4px;font-weight:700}
-  .sub{color:var(--muted);font-size:14px;line-height:1.5;max-width:760px}
+  h1{font-size:25px;margin:6px 0 4px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px;line-height:1.5;max-width:820px}
   .sub b{color:var(--fg)}
-  .note{margin-top:10px;font-size:12px;color:var(--warn);background:rgba(210,153,34,.08);border:1px solid rgba(210,153,34,.25);border-radius:8px;padding:8px 12px;max-width:760px}
+  .note{margin-top:10px;font-size:12px;color:var(--warn);background:rgba(210,153,34,.08);border:1px solid rgba(210,153,34,.25);border-radius:8px;padding:8px 12px;max-width:820px}
 
-  .stage{position:relative;background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-  .scene{width:100%;height:auto;display:block}
+  .stage{position:relative;margin-top:18px;background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .progress{position:absolute;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .4s linear;z-index:5}
+  svg{display:block;width:100%;height:auto}
 
-  .hud{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line);background:var(--panel2)}
-  .stepnum{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;font-size:14px;min-width:52px}
+  .flowline{stroke:#26334a;stroke-width:2;fill:none}
+  .st circle{fill:#16202f;stroke:#2c3b52;stroke-width:1.5;transition:.3s}
+  .st text.num{fill:var(--muted);font-size:11px;font-weight:700;transition:.3s}
+  .st text.lbl{fill:var(--muted);font-size:10.5px;transition:.3s}
+  .st.on circle{fill:var(--accent);stroke:var(--accent);filter:drop-shadow(0 0 8px rgba(74,168,255,.8))}
+  .st.on text.num{fill:#04121f}
+  .st.on text.lbl{fill:var(--fg);font-weight:600}
+  .st.done circle{fill:#1d3a55;stroke:var(--accent)}
+  .st.done text.num{fill:var(--accent)}
+  #waferDot{transition:transform .7s cubic-bezier(.5,0,.2,1)}
+
+  .hud{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+  .stepnum{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;font-size:13px;min-width:64px}
   .steptitle{font-weight:600;font-size:16px}
-  .stepdesc{color:var(--muted);font-size:13px;line-height:1.5;flex:1}
+  .tool{display:inline-block;font-size:11px;color:var(--accent);border:1px solid rgba(74,168,255,.35);border-radius:6px;padding:2px 8px;margin-left:8px;background:rgba(74,168,255,.08);vertical-align:2px}
+  .stepdesc{color:var(--muted);font-size:13px;line-height:1.55;flex:1;min-width:280px}
+  .subphase{color:var(--pr);font-weight:600;font-size:13px}
   .controls{display:flex;gap:8px}
   button{background:#1a2333;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;transition:.15s}
   button:hover{border-color:var(--accent);color:var(--accent)}
   button.primary{background:var(--accent);color:#04121f;border-color:var(--accent);font-weight:600}
   button.primary:hover{background:#6bbcff;color:#04121f}
 
-  .progress{position:absolute;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .4s linear;z-index:5}
-
-  .rail{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
-  .chip{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--panel);cursor:pointer;transition:.15s;white-space:nowrap}
+  .rail{display:flex;gap:5px;flex-wrap:wrap;margin-top:16px}
+  .chip{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--panel);cursor:pointer;transition:.15s;white-space:nowrap}
   .chip:hover{color:var(--fg);border-color:var(--accent)}
   .chip.on{color:#04121f;background:var(--accent);border-color:var(--accent);font-weight:600}
 
-  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--muted)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:11.5px;color:var(--muted)}
   .legend span{display:inline-flex;align-items:center;gap:6px}
-  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
 
-  footer{margin-top:24px;color:var(--muted);font-size:12px;line-height:1.6}
+  footer{margin-top:22px;color:var(--muted);font-size:12px;line-height:1.6}
   footer a{color:var(--accent);text-decoration:none}
   footer a:hover{text-decoration:underline}
 
-  /* animations */
-  @keyframes flow{to{stroke-dashoffset:-40}}
+  /* --- scene animations --- */
+  @keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @keyframes fall{0%{transform:translateY(-60px);opacity:0}20%{opacity:1}100%{transform:translateY(0);opacity:1}}
+  @keyframes beam{0%,100%{opacity:.25}50%{opacity:.9}}
+  @keyframes drift{0%{transform:translateY(0)}100%{transform:translateY(14px)}}
+  @keyframes jiggle{0%,100%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1px,1.5px)}75%{transform:translate(1px,1px)}}
   @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  @keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(74,168,255,0))}50%{filter:drop-shadow(0 0 10px rgba(74,168,255,.7))}}
-  .anim{opacity:0;transition:opacity .5s}
-  .anim.show{opacity:1}
-  .dash{stroke-dasharray:8 6;animation:flow 1s linear infinite}
+  @keyframes flat{0%{transform:scaleY(1)}60%{transform:scaleY(.35)}100%{transform:scaleY(.12)}}
+  @keyframes pulseStroke{0%,100%{stroke-opacity:.3}50%{stroke-opacity:1}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes scan{0%{transform:translateX(0)}100%{transform:translateX(150px)}}
+  .g-fall{animation:fall 1.1s ease-out both}
+  .g-grow{transform-origin:bottom;animation:growY .9s ease-out both}
+  .g-beam{animation:beam 1.4s ease-in-out infinite}
+  .g-jig{animation:jiggle 1.2s linear infinite}
+  .g-spin{transform-origin:center;animation:spin 2.4s linear infinite}
+  .g-scan{animation:scan 2s ease-in-out infinite alternate}
+  .g-pulse{animation:pulseStroke 1.6s ease-in-out infinite}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="eyebrow">Micron · North Coast Wafer Fab Park, Singapore</div>
-    <h1>How a Wafer Is Made — Fab 10 (3D NAND)</h1>
-    <p class="sub">A simplified, animated walkthrough of the wafer flow at Micron's Singapore 3D NAND campus. A silicon <b>ingot</b> becomes thousands of <b>memory cells stacked in 3D</b>, then gets sliced, tested, and packaged. Watch the process move step by step.</p>
-    <div class="note">⚠ Micron Singapore builds <b>3D NAND flash</b> (+ HBM packaging), not DRAM. DRAM is made at Boise, Lehi, Manassas &amp; Hiroshima. Capacities are industry estimates — Micron doesn't publish per-site wafer starts.</div>
-  </header>
+  <div class="eyebrow">Micron · North Coast Wafer Fab Park, Singapore</div>
+  <h1>Full Process Flow — Fab 10 (3D NAND)</h1>
+  <p class="sub">The complete wafer journey: from <b>bare silicon prep</b> through <b>stack deposition, doping &amp; anneal</b>, the repeated <b>photoresist → litho → etch → strip → metrology</b> loop for every layer, <b>CMP planarization</b>, BEOL metallization, and final <b>test &amp; packaging</b>. Click a station or press Play; the litho-loop station cycles its sub-steps automatically.</p>
+  <div class="note">⚠ Micron Singapore builds <b>3D NAND flash</b> (+ HBM packaging) — DRAM lines run at Boise, Lehi, Manassas &amp; Hiroshima. Flow is simplified/educational; tool names are representative, not Micron-confirmed.</div>
 
   <div class="stage">
     <div class="progress" id="prog"></div>
-    <svg class="scene" viewBox="0 0 1080 460" role="img" aria-label="Animated 3D NAND wafer process">
+
+    <!-- flow map -->
+    <svg id="flowSvg" viewBox="0 0 1120 210" role="img" aria-label="Process flow map">
+      <path id="flowPath" class="flowline" d=""/>
+      <g id="stations"></g>
+      <g id="waferDot">
+        <circle r="9" fill="url(#waferg)" stroke="#4aa8ff" stroke-width="1.5"/>
+        <line x1="0" y1="7" x2="0" y2="11" stroke="#0a0e14" stroke-width="3"/>
+      </g>
       <defs>
-        <linearGradient id="si" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#3a4658"/><stop offset="1" stop-color="#232c3a"/>
-        </linearGradient>
-        <linearGradient id="ingot" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#2b3546"/><stop offset=".5" stop-color="#4a5a72"/><stop offset="1" stop-color="#2b3546"/>
-        </linearGradient>
         <radialGradient id="waferg" cx=".5" cy=".4" r=".7">
           <stop offset="0" stop-color="#5a6b84"/><stop offset="1" stop-color="#2a3444"/>
         </radialGradient>
       </defs>
+    </svg>
 
-      <!-- baseline floor -->
-      <line x1="40" y1="400" x2="1040" y2="400" stroke="#1e2836" stroke-width="2"/>
-
-      <!-- STEP 1: Ingot -->
-      <g class="anim" data-step="0" transform="translate(90,150)">
-        <rect x="0" y="0" width="70" height="200" rx="34" fill="url(#ingot)" stroke="#556" stroke-width="1.5"/>
-        <ellipse cx="35" cy="8" rx="35" ry="9" fill="#5a6b84"/>
-        <text x="35" y="230" text-anchor="middle" fill="#8b98a9" font-size="12">Ingot</text>
-        <text x="35" y="248" text-anchor="middle" fill="#5a6675" font-size="10">single-crystal Si</text>
-      </g>
-
-      <!-- STEP 2: Slicing -->
-      <g class="anim" data-step="1" transform="translate(230,180)">
-        <circle cx="45" cy="60" r="46" fill="none" stroke="#4aa8ff" stroke-width="3" stroke-dasharray="6 8" style="transform-origin:45px 60px;animation:spin 3s linear infinite"/>
-        <rect x="20" y="40" width="50" height="40" rx="3" fill="url(#si)" stroke="#556"/>
-        <text x="45" y="140" text-anchor="middle" fill="#8b98a9" font-size="12">Slice</text>
-        <text x="45" y="158" text-anchor="middle" fill="#5a6675" font-size="10">diamond wire</text>
-      </g>
-
-      <!-- STEP 3: Bare wafer -->
-      <g class="anim" data-step="2" transform="translate(360,170)">
-        <g style="animation:bob 3s ease-in-out infinite">
-          <circle cx="60" cy="60" r="58" fill="url(#waferg)" stroke="#6b7c96" stroke-width="2"/>
-          <circle cx="60" cy="60" r="58" fill="none" stroke="#4aa8ff" stroke-width="1" opacity=".4"/>
-          <path d="M60 2 A58 58 0 0 1 118 60" fill="none" stroke="#8fb8e8" stroke-width="2" opacity=".5"/>
-          <line x1="60" y1="112" x2="60" y2="122" stroke="#0a0e14" stroke-width="6"/>
-        </g>
-        <text x="60" y="150" text-anchor="middle" fill="#8b98a9" font-size="12">Polished wafer</text>
-        <text x="60" y="168" text-anchor="middle" fill="#5a6675" font-size="10">300 mm blank</text>
-      </g>
-
-      <!-- STEP 4: Layer stack (the 3D NAND core) -->
-      <g class="anim" data-step="3" transform="translate(520,120)">
-        <rect x="0" y="150" width="150" height="14" fill="#3a4658"/>
-        <g id="stack"></g>
-        <text x="75" y="190" text-anchor="middle" fill="#8b98a9" font-size="12">Alternate layers</text>
-        <text x="75" y="208" text-anchor="middle" fill="#5a6675" font-size="10">oxide / nitride ×100+</text>
-      </g>
-
-      <!-- STEP 5: Channel hole etch -->
-      <g class="anim" data-step="4" transform="translate(700,120)">
-        <rect x="0" y="150" width="120" height="14" fill="#3a4658"/>
-        <g id="stack2"></g>
-        <g id="hole">
-          <rect x="52" y="20" width="16" height="140" fill="#0a0e14" stroke="#4aa8ff" stroke-width="1.5" style="animation:glow 2s ease-in-out infinite"/>
-          <path d="M60 20 L60 150" stroke="#4aa8ff" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
-        </g>
-        <text x="60" y="190" text-anchor="middle" fill="#8b98a9" font-size="12">Channel hole</text>
-        <text x="60" y="208" text-anchor="middle" fill="#5a6675" font-size="10">deep etch ~60:1</text>
-      </g>
-
-      <!-- STEP 6: String + word lines -->
-      <g class="anim" data-step="5" transform="translate(860,120)">
-        <rect x="0" y="150" width="120" height="14" fill="#3a4658"/>
-        <g id="stack3"></g>
-        <rect x="54" y="18" width="12" height="132" fill="#2a3444" stroke="#7c5cff" stroke-width="1.5"/>
-        <g id="wl"></g>
-        <text x="60" y="190" text-anchor="middle" fill="#8b98a9" font-size="12">Word lines</text>
-        <text x="60" y="208" text-anchor="middle" fill="#5a6675" font-size="10">gate + control</text>
-      </g>
-
-      <!-- STEP 7: Wafer test -->
-      <g class="anim" data-step="6" transform="translate(980,180)">
-        <circle cx="0" cy="60" r="52" fill="url(#waferg)" stroke="#6b7c96" stroke-width="2"/>
-        <g id="die"></g>
-        <text x="0" y="145" text-anchor="middle" fill="#8b98a9" font-size="12">Probe / test</text>
-        <text x="0" y="163" text-anchor="middle" fill="#5a6675" font-size="10">map good die</text>
-      </g>
-
-      <!-- STEP 8: Package -->
-      <g class="anim" data-step="7" transform="translate(560,300)">
-        <rect x="0" y="20" width="120" height="60" rx="6" fill="#1a2333" stroke="#4aa8ff" stroke-width="1.5"/>
-        <rect x="14" y="34" width="92" height="10" rx="2" fill="#7c5cff" opacity=".8"/>
-        <rect x="14" y="48" width="92" height="10" rx="2" fill="#7c5cff" opacity=".6"/>
-        <rect x="14" y="62" width="92" height="10" rx="2" fill="#7c5cff" opacity=".4"/>
-        <g id="balls"></g>
-        <text x="60" y="105" text-anchor="middle" fill="#8b98a9" font-size="12">Stack &amp; package</text>
-        <text x="60" y="123" text-anchor="middle" fill="#5a6675" font-size="10">HBM / NAND pkg</text>
-      </g>
+    <!-- detail viewport -->
+    <svg id="detailSvg" viewBox="0 0 1120 330" role="img" aria-label="Process detail animation">
+      <g id="detailRoot"></g>
     </svg>
 
     <div class="hud">
-      <div class="stepnum" id="stepnum">STEP 1/8</div>
-      <div style="flex:1">
-        <div class="steptitle" id="steptitle">Silicon ingot</div>
-        <div class="stepdesc" id="stepdesc">Pull a single-crystal silicon cylinder. This is the raw material every wafer starts from.</div>
+      <div class="stepnum" id="stepnum">STEP 1/14</div>
+      <div style="flex:1;min-width:300px">
+        <div class="steptitle"><span id="steptitle">Wafer prep</span><span class="tool" id="steptool">RCA clean</span></div>
+        <div class="stepdesc"><span class="subphase" id="subphase"></span><span id="stepdesc"></span></div>
       </div>
       <div class="controls">
         <button id="prev">◀ Prev</button>
@@ -180,14 +128,18 @@
   <div class="rail" id="rail"></div>
 
   <div class="legend">
-    <span><i class="sw" style="background:var(--ox)"></i>Oxide (SiO₂)</span>
-    <span><i class="sw" style="background:var(--ni)"></i>Nitride (Si₃N₄)</span>
-    <span><i class="sw" style="background:var(--cu)"></i>Word line / metal</span>
-    <span><i class="sw" style="background:var(--accent2)"></i>Channel / stack</span>
+    <span><i class="sw" style="background:var(--ox)"></i>Oxide SiO₂</span>
+    <span><i class="sw" style="background:var(--ni)"></i>Nitride Si₃N₄</span>
+    <span><i class="sw" style="background:var(--poly)"></i>Poly-Si channel</span>
+    <span><i class="sw" style="background:var(--w)"></i>Tungsten (WL / plugs)</span>
+    <span><i class="sw" style="background:var(--cu)"></i>Copper (BEOL)</span>
+    <span><i class="sw" style="background:var(--pr)"></i>Photoresist</span>
+    <span><i class="sw" style="background:var(--ntype)"></i>n-type dopant</span>
+    <span><i class="sw" style="background:var(--ptype)"></i>p-type dopant</span>
   </div>
 
   <footer>
-    Simplified educational diagram. Real 3D NAND uses hundreds of alternating layers, extreme-aspect-ratio etching, and charge-trap cells.
+    Simplified educational diagram — real 3D NAND runs hundreds of deposition/etch cycles with extreme-aspect-ratio etch (HAR), gate-all-around charge-trap cells, and multi-layer BEOL.
     Sources: <a href="https://www.mti.gov.sg/newsroom/speech-by-minister-lim-hng-kiang--at-the-groundbreaking-ceremony-for-the-expansion-of-micron-s-nand-flash-memory-fabrication-facility-at-1-north-coast-drive">MTI Singapore</a>,
     <a href="https://www.tomshardware.com/pc-components/ssds/micron-starts-building-new-3d-nand-fab-in-singapore-fab-10b-promises-to-more-than-double-the-companys-local-flash-production-capacity">Tom's Hardware</a>,
     <a href="https://www.trendforce.com/news/2026/01/27/news-micron-launches-24-billion-nand-expansion-in-singapore-wafer-output-slated-for-2028/">TrendForce</a>.
@@ -195,64 +147,339 @@
 </div>
 
 <script>
-const steps=[
- {t:"Silicon ingot",d:"Pull a single-crystal silicon cylinder (Czochralski). Dope it, then it becomes the raw material for every wafer."},
- {t:"Slice the ingot",d:"A thin diamond-wire saw cuts the ingot into thin discs. Losses here are tiny — kerf is under a millimetre."},
- {t:"Polish to a mirror",d:"Grind, polish and clean the disc into a defect-free 300 mm blank. This is the 'bare wafer' that enters the fab."},
- {t:"Deposit the stack",d:"The heart of 3D NAND: alternately deposit oxide and nitride — 100+ layers. More layers = more bits per wafer."},
- {t:"Etch the channel hole",d:"Bore a near-perfect vertical hole through the whole stack (~60:1 depth ratio). This becomes the memory string."},
- {t:"Form word lines",d:"Fill the hole with a channel, wrap it in a charge-trap layer, and add metal word lines that gate each layer."},
- {t:"Probe & test",d:"Probe every die on the wafer, map which are good, and mark the bad ones before cutting."},
- {t:"Dice & package",d:"Slice the wafer into individual dies, then stack/package them (NAND packages, or HBM for AI memory)."}
-];
-let cur=0, playing=false, timer=null;
-const scene=document.querySelectorAll('.anim');
-const rail=document.getElementById('rail');
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const S=x=>document.createElementNS(NS,x);
+const $=id=>document.getElementById(id);
 
-// build layer stacks
-function fillStack(id,layers,w){
-  const g=document.getElementById(id); if(!g) return;
-  let y=150;
-  for(let i=0;i<layers;i++){
-    const ox=i%2===0;
-    const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
-    r.setAttribute('x',0); r.setAttribute('width',w);
-    r.setAttribute('y',y-6); r.setAttribute('height',6);
-    r.setAttribute('fill',ox?'#7fb0e0':'#c07ad6'); r.setAttribute('opacity','.85');
-    g.appendChild(r); y-=6;
+/* ============ step definitions ============ */
+const steps=[
+ {t:"Wafer prep",tool:"RCA clean / furnace",
+  d:"Start from a polished 300&nbsp;mm Si blank. RCA clean (SC-1/SC-2) strips organics, particles and native oxide; a quick HF dip leaves a H-terminated surface ready for epitaxy-ready deposition.",scene:"prep"},
+ {t:"Oxide/nitride stack deposition",tool:"LPCVD / ALD",
+  d:"Alternately deposit SiO₂ and Si₃N₄ — 60 to 100+ pairs. Each pair is one future word-line level. Thickness uniformity across the 300&nbsp;mm wafer is controlled by flow, temperature and pressure.",scene:"deposit"},
+ {t:"Memory film (ONO / high-k)",tool:"ALD / thermal ox",
+  d:"Tunnel oxide → charge-trap nitride → blocking oxide (and high-k) conformally coat every layer surface. These nanometer-scale films decide retention and endurance; ALD gives conformality on steep walls.",scene:"memfilm"},
+ {t:"Channel deposition",tool:"LPCVD poly-Si",
+  d:"Deposit the poly-Si channel layer that will become the vertical string connecting all bit-lines to the common source. Doped in-situ or later by implant.",scene:"channel"},
+ {t:"HAR string-hole etch",tool:"ICP-RIE (Bosch-style)",
+  d:"Etch vertical channel holes through the entire stack with ~40–60:1 aspect ratio. Pulsed cryogenic Bosch cycles alternate passivation and etch to keep the hole straight — one of the hardest steps in the whole flow.",scene:"etch"},
+ {t:"Channel fill & source",tool:"Si epi / select deposit",
+  d:"Fill the holes with the channel (undoped poly or epi-regrown), form the source-select region, and planarize the top. The 'string' is now a continuous vertical transistor.",scene:"fill"},
+ {t:"Gate replacement + doping",tool:"Wet strip / implant / ALD-W",
+  d:"Sacrificially release the nitride layers, then implant dopants into the source region (activation anneal follows). Deposit TiN barrier + tungsten fill per level — each becomes a word line wrapping the charge-trap.",scene:"gate"},
+ {t:"Litho → etch → metro loop",tool:"Scanner / CD-SEM",
+  d:"Every patterned layer repeats the same loop: spin photoresist → expose on scanner → develop → transfer pattern by etch → strip resist → measure CD, overlay & film thickness. Out of spec? Rework or scrap — then loop again for the next layer.",scene:"litho",loop:true},
+ {t:"Ion implantation",tool:"Ion implanter",
+  d:"Accelerate n-type (P/As) or p-type (B) ions into the wafer at controlled dose & energy to form source/drain junctions. Implant damage amorphizes the lattice — which is why the anneal comes next.",scene:"implant"},
+ {t:"Anneal / activation",tool:"RTA / spike / furnace",
+  d:"Rapid thermal anneal repairs implant damage and activates dopants on substitutional sites while diffusing them as little as possible. Temperature vs. time is a tight budget: enough to activate, not enough to blur the junction.",scene:"anneal"},
+ {t:"CMP planarization",tool:"CMP tool + slurry",
+  d:"Chemical-mechanical polish: slurry + rotating pad grind the surface atomically flat so the next layer can be patterned. Endpoint detection via motor current / optical; dishing & erosion are the enemies.",scene:"cmp"},
+ {t:"BEOL metallization",tool:"Damascene Cu / ECP",
+  d:"Cut contact holes and trenches, deposit barrier/seed, electrofill copper, then CMP away the excess (damascene). Repeat for each metal level M1…Mn — each with its own litho & metro loop.",scene:"beol"},
+ {t:"Wafer probe & test",tool:"Prober / ATE",
+  d:"Probe every die: electrical test, redundancy mapping, burn-in samples. A wafer map records good vs. failed die — bad ones are marked and never packaged.",scene:"test"},
+ {t:"Thin, dice & package",tool:"Grinder / dicer / pkg",
+  d:"Back-grind the wafer to its final thinness, mount on film frame, dice into individual dies. Package: NAND stacks in BGA, or HBM — DRAM dies stacked TSV-style with logic base die.",scene:"pack"}
+];
+
+/* ============ flow map ============ */
+const COLS=7, X0=80, DX=160, Y1=52, Y2=150;
+function stPos(i){
+  const row=Math.floor(i/COLS), col=i%COLS;
+  const x=row%2===0? X0+col*DX : X0+(COLS-1-col)*DX;
+  return {x, y: row===0?Y1:Y2};
+}
+(function buildFlow(){
+  const g=$("stations"), path=$("flowPath");
+  let d="";
+  steps.forEach((s,i)=>{
+    const p=stPos(i);
+    if(i===0) d+=`M ${p.x} ${p.y}`;
+    else {
+      const prev=stPos(i-1);
+      if(Math.floor((i-1)/COLS)!==Math.floor(i/COLS)) d+=` C ${prev.x} ${prev.y+55}, ${p.x} ${p.y-55}, ${p.x} ${p.y}`;
+      else d+=` L ${p.x} ${p.y}`;
+    }
+    const st=S("g"); st.setAttribute("class","st"); st.dataset.i=i;
+    const c=S("circle"); c.setAttribute("cx",p.x); c.setAttribute("cy",p.y); c.setAttribute("r",14);
+    const n=S("text"); n.setAttribute("class","num"); n.setAttribute("x",p.x); n.setAttribute("y",p.y+4); n.setAttribute("text-anchor","middle"); n.textContent=i+1;
+    const l=S("text"); l.setAttribute("class","lbl"); l.setAttribute("x",p.x); l.setAttribute("y",p.y+(Math.floor(i/COLS)===0?-24:34)); l.setAttribute("text-anchor","middle");
+    l.textContent=s.t.length>22? s.t.slice(0,20)+"…" : s.t;
+    st.append(c,n,l); st.onclick=()=>{go(i);stop();};
+    g.appendChild(st);
+  });
+  path.setAttribute("d",d);
+})();
+
+/* ============ detail scenes ============ */
+function el(tag,attrs,parent){const e=S(tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(x,y,str,attrs,parent){const t=el("text",Object.assign({x,y,fill:"#8b98a9","font-size":12,"text-anchor":"middle"},attrs||{}),parent);t.textContent=str;return t;}
+function crossSection(root,{x=340,w=440,substrH=90}={}){
+  el("rect",{x,y:250,width:w,height:substrH,fill:"#232c3a",stroke:"#3a4658"},root);
+  txt(x+w/2,250+substrH/2+4,"Si substrate",{fill:"#5a6675","font-size":11},root);
+  return {x,w,y:250};
+}
+function layer(root,cs,y,h,fill,extra){return el("rect",Object.assign({x:cs.x,y,width:cs.w,height:h,fill},extra||{}),root);}
+
+const scenes={
+ prep(root){
+   const cs=crossSection(root);
+   el("rect",{x:cs.x,y:cs.y-8,width:cs.w,height:8,fill:"#7fb0e0",opacity:.5,class:"g-pulse"},root);
+   txt(cs.x+cs.w/2,cs.y-16,"native oxide strip (HF dip)",{fill:"#7fb0e0","font-size":11},root);
+   // clean jets
+   for(let i=0;i<4;i++){
+     const jx=cs.x+60+i*100;
+     el("path",{d:`M ${jx} 120 L ${jx} 230`,stroke:"#4aa8ff","stroke-width":3,class:"g-beam",style:`animation-delay:${i*.25}s`},root);
+     el("circle",{cx:jx,cy:118,r:7,fill:"#1a2333",stroke:"#4aa8ff"},root);
+   }
+   txt(cs.x+cs.w/2,100,"RCA clean: SC-1 (NH₄OH/H₂O₂) → DI rinse → SC-2 (HCl/H₂O₂)",{fill:"#8b98a9","font-size":12},root);
+   // sparkles
+   for(let i=0;i<8;i++) el("circle",{cx:cs.x+30+i*55,cy:244,r:2,fill:"#e6edf3",opacity:.7,class:"g-pulse",style:`animation-delay:${i*.2}s`},root);
+ },
+ deposit(root){
+   const cs=crossSection(root);
+   const g=el("g",{},root);
+   for(let i=0;i<16;i++){
+     const r=el("rect",{x:cs.x,y:cs.y-8-(i+1)*7,width:cs.w,height:7,fill:i%2?"#8f6ad6":"#7fb0e0",opacity:.9,class:"g-grow",style:`animation-delay:${i*.12}s;transform-origin:${cs.x+cs.w/2}px ${cs.y}px`},g);
+   }
+   txt(cs.x+cs.w/2,cs.y-8-16*7-14,"LPCVD: SiO₂ / Si₃N₄ alternating — each pair = 1 word-line level",{fill:"#8b98a9","font-size":12},root);
+   // gas inlets
+   el("path",{d:`M 950 60 C 900 60, 880 120, ${cs.x+cs.w-30} 150`,stroke:"#3fb950","stroke-width":2,fill:"none",class:"g-pulse"},root);
+   txt(960,50,"precursor gases",{fill:"#3fb950","font-size":11},root);
+   txt(150,150,"uniformity ±1% across 300 mm",{fill:"#5a6675","font-size":11,"text-anchor":"start"},root);
+ },
+ memfilm(root){
+   const cs=crossSection(root);
+   for(let i=0;i<6;i++) layer(root,cs,cs.y-14-(i+1)*14,14,i%2?"#8f6ad6":"#7fb0e0");
+   // conformal thin films on each layer edge
+   const films=[["#45d0a8","tunnel oxide"],["#e0679a","charge trap (SiN)"],["#d98e4a","blocking / high-k"]];
+   films.forEach((f,i)=>{
+     const y=120+i*34;
+     el("rect",{x:700,y,width:26,height:26,fill:f[0],opacity:.85,class:"g-pulse",style:`animation-delay:${i*.4}s`},root);
+     txt(740,y+17,f[1],{fill:"#e6edf3","font-size":12,"text-anchor":"start"},root);
+   });
+   txt(cs.x+cs.w/2,290,"ALD coats every surface conformally — thickness in nm decides retention/endurance",{fill:"#8b98a9","font-size":12},root);
+ },
+ channel(root){
+   const cs=crossSection(root);
+   for(let i=0;i<10;i++) layer(root,cs,cs.y-10-(i+1)*9,9,i%2?"#8f6ad6":"#7fb0e0",{opacity:.8});
+   layer(root,cs,cs.y-10-10*9-16,16,"#55627a",{class:"g-fall"});
+   txt(cs.x+cs.w/2,60,"poly-Si channel layer falls onto the stack (LPCVD, in-situ doped)",{fill:"#8b98a9","font-size":12},root);
+   el("path",{d:`M ${cs.x+40} 80 L ${cs.x+40} ${cs.y-10-10*9-20}`,stroke:"#55627a","stroke-width":2,class:"g-pulse"},root);
+ },
+ etch(root){
+   const cs=crossSection(root,{x:380,w:360});
+   for(let i=0;i<14;i++) layer(root,cs,cs.y-12-(i+1)*10,10,i%2?"#8f6ad6":"#7fb0e0",{opacity:.85});
+   const stackTop=cs.y-12-14*10;
+   // plasma glow
+   el("rect",{x:cs.x-20,y:stackTop-46,width:cs.w+40,height:40,fill:"rgba(124,92,255,.15)",rx:8},root);
+   txt(cs.x+cs.w/2,stackTop-56,"plasma (ICP-RIE, Bosch pulsed cycles)",{fill:"#7c5cff","font-size":12},root);
+   // deep hole
+   el("rect",{x:cs.x+cs.w/2-14,y:stackTop-6,width:28,height:14*10+12,fill:"#0a0e14",stroke:"#4aa8ff","stroke-width":1.5,class:"g-pulse"},root);
+   el("path",{d:`M ${cs.x+cs.w/2} ${stackTop-4} L ${cs.x+cs.w/2} ${cs.y}`,stroke:"#4aa8ff","stroke-width":1,"stroke-dasharray":"3 5",opacity:.6},root);
+   txt(cs.x+cs.w/2+120,190,"aspect ratio ~60:1",{fill:"#4aa8ff","font-size":13,"text-anchor":"start"},root);
+   txt(cs.x+cs.w/2+120,208,"passivate ↔ etch, keep it straight",{fill:"#5a6675","font-size":11,"text-anchor":"start"},root);
+ },
+ fill(root){
+   const cs=crossSection(root,{x:380,w:360});
+   for(let i=0;i<14;i++) layer(root,cs,cs.y-12-(i+1)*10,10,i%2?"#8f6ad6":"#7fb0e0",{opacity:.85});
+   const stackTop=cs.y-12-14*10;
+   el("rect",{x:cs.x+cs.w/2-14,y:stackTop-4,width:28,height:14*10+8,fill:"#55627a",class:"g-fall"},root);
+   layer(root,cs,cs.y-26,14,"#3fb950",{opacity:.7});
+   txt(cs.x+cs.w/2+130,150,"channel string formed",{fill:"#55627a","font-size":12,"text-anchor":"start"});
+   txt(cs.x+cs.w/2+130,168,"+ source region (n+)",{fill:"#3fb950","font-size":12,"text-anchor":"start"});
+   txt(cs.x+cs.w/2,60,"the vertical 'string' is now one continuous transistor",{fill:"#8b98a9","font-size":12},root);
+ },
+ gate(root){
+   const cs=crossSection(root,{x:340,w:400});
+   for(let i=0;i<12;i++) layer(root,cs,cs.y-12-(i+1)*11,11,i%2?"#8f6ad6":"#7fb0e0",{opacity:.5});
+   // released gaps filled with W word lines
+   for(let i=0;i<12;i++){
+     el("rect",{x:cs.x,y:cs.y-12-(i+1)*11+2,width:cs.w,height:7,fill:"#9aa7b8",class:"g-grow",style:`animation-delay:${i*.08}s;transform-origin:${cs.x+cs.w/2}px ${cs.y}px`},root);
+   }
+   el("rect",{x:cs.x+cs.w/2-10,y:cs.y-12-12*11-8,width:20,height:12*11+8,fill:"#55627a"},root);
+   // dopants into source
+   for(let i=0;i<10;i++) el("circle",{cx:cs.x+30+i*38,cy:cs.y+18+(i%3)*8,r:3,fill:"#3fb950",class:"g-fall",style:`animation-delay:${i*.1}s`},root);
+   txt(cs.x+cs.w/2,60,"nitride released → W word lines ALD-filled; dopant implant into source",{fill:"#8b98a9","font-size":12},root);
+   txt(cs.x+cs.w-40,cs.y+50,"n+ source",{fill:"#3fb950","font-size":11,"text-anchor":"end"},root);
+ },
+ litho(root){
+   // static frame; sub-phase highlight driven by JS
+   const cx=560;
+   const labels=["① PR spin","② Expose (scanner)","③ Develop","④ Etch transfer","⑤ PR strip","⑥ Metrology"];
+   const icons=[
+     g=>{el("circle",{cx,cy:150,r:46,fill:"url(#waferg)",stroke:"#6b7c96"},g);el("circle",{cx,cy:150,r:52,fill:"none",stroke:"#e0679a","stroke-width":3,class:"g-spin"},g);},
+     g=>{el("rect",{x:cx-60,y:120,width:120,height:60,rx:4,fill:"#1a2333",stroke:"#4aa8ff"},g);el("rect",{x:cx-52,y:148,width:104,height:4,fill:"#4aa8ff",class:"g-scan"},g);el("path",{d:`M ${cx-30} 90 L ${cx-30} 118 M ${cx} 90 L ${cx} 118 M ${cx+30} 90 L ${cx+30} 118`,stroke:"#7c5cff","stroke-width":2,class:"g-beam"},g);},
+     g=>{el("rect",{x:cx-60,y:130,width:120,height:44,rx:4,fill:"#1a2333",stroke:"#e0679a"},g);for(let i=0;i<5;i++)el("rect",{x:cx-48+i*22,y:140,width:14,height:24,fill:"#e0679a",opacity:.8},g);},
+     g=>{el("rect",{x:cx-60,y:130,width:120,height:44,rx:4,fill:"#1a2333",stroke:"#8f6ad6"},g);for(let i=0;i<5;i++)el("rect",{x:cx-48+i*22,y:140,width:14,height:24,fill:"#0a0e14",stroke:"#4aa8ff"},g);el("path",{d:`M ${cx-50} 110 L ${cx-50} 128 M ${cx} 110 L ${cx} 128 M ${cx+50} 110 L ${cx+50} 128`,stroke:"#7c5cff","stroke-width":2,class:"g-beam"},g);},
+     g=>{el("rect",{x:cx-60,y:130,width:120,height:44,rx:4,fill:"#1a2333",stroke:"#d98e4a"},g);for(let i=0;i<5;i++)el("rect",{x:cx-48+i*22,y:142,width:14,height:22,fill:"#55627a"},g);el("path",{d:`M ${cx-40} 100 C ${cx-20} 80, ${cx+20} 80, ${cx+40} 100`,stroke:"#d98e4a","stroke-width":2,fill:"none",class:"g-pulse"},g);},
+     g=>{el("circle",{cx,cy:150,r:40,fill:"url(#waferg)",stroke:"#6b7c96"},g);el("line",{x1:cx-40,y1:150,x2:cx+40,y2:150,stroke:"#3fb950","stroke-width":2,class:"g-scan"},g);txt(cx,215,"CD-SEM · overlay · ellipsometry",{fill:"#3fb950","font-size":11},g);}
+   ];
+   icons.forEach((fn,i)=>{
+     const g=el("g",{class:"lphase","data-ph":i},root);
+     fn(g);
+     txt(cx+(i-2.5)*170,250,labels[i],{fill:"#8b98a9","font-size":12,class:"lphase-lbl","data-ph":i},g);
+     g.style.opacity=.25; g.style.transition="opacity .4s";
+   });
+   txt(cx,60,"The loop that repeats for EVERY patterned layer",{fill:"#e6edf3","font-size":14},root);
+   txt(cx,84,"spec-out → rework; spec-in → next layer. Cycle count = layer count.",{fill:"#5a6675","font-size":12},root);
+ },
+ implant(root){
+   const cs=crossSection(root);
+   // ion source + beam
+   el("rect",{x:430,y:40,width:260,height:34,rx:6,fill:"#1a2333",stroke:"#3fb950"},root);
+   txt(560,62,"ion source: P / As / B+",{fill:"#3fb950","font-size":12},root);
+   for(let i=0;i<7;i++){
+     const bx=460+i*34;
+     el("path",{d:`M ${bx} 78 L ${bx} ${240+(i%3)*10}`,stroke:i%2?"#3fb950":"#d29922","stroke-width":2.5,class:"g-beam",style:`animation-delay:${i*.15}s`},root);
+   }
+   // dopants landing in lattice
+   for(let i=0;i<12;i++) el("circle",{cx:cs.x+20+i*35,cy:262+(i%4)*9,r:3.5,fill:i%2?"#3fb950":"#d29922",class:"g-jig",style:`animation-delay:${i*.1}s`},root);
+   txt(560,300,"dose × energy sets junction depth; lattice takes a beating → anneal next",{fill:"#8b98a9","font-size":12},root);
+ },
+ anneal(root){
+   const cs=crossSection(root,{x:380,w:360});
+   // furnace tube
+   el("rect",{x:cs.x-30,y:cs.y-70,width:cs.w+60,height:120,rx:60,fill:"rgba(210,153,34,.08)",stroke:"#d29922","stroke-width":1.5,class:"g-pulse"},root);
+   txt(cs.x+cs.w/2,cs.y-88,"RTA: ~1000 °C for seconds",{fill:"#d29922","font-size":13},root);
+   // jiggling atoms after activation
+   for(let r=0;r<3;r++)for(let c=0;c<14;c++)
+     el("circle",{cx:cs.x+20+c*24,cy:cs.y+15+r*22,r:4,fill:(r+c)%2?"#3fb950":"#5a6b84",class:"g-jig",style:`animation-delay:${((r*14+c)%10)*.12}s`},root);
+   txt(cs.x+cs.w/2,300,"damage repaired · dopants activated · diffusion kept minimal",{fill:"#8b98a9","font-size":12},root);
+ },
+ cmp(root){
+   const cs=crossSection(root,{x:340,w:420});
+   // bumpy top flattening
+   const g=el("g",{style:"transform-origin:center 250px;animation:flat 3s ease-in-out infinite alternate"},root);
+   for(let i=0;i<14;i++) el("rect",{x:cs.x+i*30,y:238,width:28,height:12+((i*7)%3)*6,fill:"#9aa7b8",opacity:.9},g);
+   // pad
+   el("circle",{cx:cs.x+cs.w/2,cy:120,r:56,fill:"none",stroke:"#d98e4a","stroke-width":6,class:"g-spin"},root);
+   el("path",{d:`M ${cs.x+cs.w/2-20} 176 L ${cs.x+cs.w/2+20} 176 L ${cs.x+cs.w/2+12} 232 L ${cs.x+cs.w/2-12} 232 Z`,fill:"#1a2333",stroke:"#d98e4a"},root);
+   txt(cs.x+cs.w/2,52,"slurry + rotating pad → atomically flat",{fill:"#d98e4a","font-size":13},root);
+   txt(160,150,"endpoint: motor current / optical",{fill:"#5a6675","font-size":11,"text-anchor":"start"},root);
+   txt(160,168,"watch: dishing, erosion",{fill:"#5a6675","font-size":11,"text-anchor":"start"},root);
+ },
+ beol(root){
+   const cs=crossSection(root,{x:340,w:420});
+   layer(root,cs,cs.y-16,16,"#7fb0e0",{opacity:.6});
+   // via + trench Cu damascene
+   el("rect",{x:cs.x+70,y:cs.y-90,width:26,height:74,fill:"#d98e4a",class:"g-fall"},root);
+   el("rect",{x:cs.x+200,y:cs.y-70,width:120,height:54,fill:"#d98e4a",class:"g-fall",style:"animation-delay:.3s"},root);
+   el("rect",{x:cs.x+30,y:cs.y-100,width:340,height:10,fill:"#9aa7b8",opacity:.8},root);
+   txt(cs.x+83,cs.y-104,"via",{fill:"#d98e4a","font-size":11},root);
+   txt(cs.x+260,cs.y-84,"M1 trench",{fill:"#d98e4a","font-size":11},root);
+   txt(cs.x+cs.w/2,60,"barrier/seed → electrochemical Cu fill → CMP (damascene)",{fill:"#8b98a9","font-size":12},root);
+   txt(cs.x+cs.w/2,84,"repeat per metal level M1…Mn — each with its own litho + metro loop",{fill:"#5a6675","font-size":12},root);
+ },
+ test(root){
+   const cx=560;
+   el("circle",{cx,cy:160,r:70,fill:"url(#waferg)",stroke:"#6b7c96","stroke-width":2},root);
+   // seeded die map
+   let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+   for(let i=0;i<90;i++){const a=rnd()*Math.PI*2,rr=Math.sqrt(rnd())*62;const x=cx+Math.cos(a)*rr,y=160+Math.sin(a)*rr;
+     el("rect",{x:x-4,y:y-4,width:8,height:8,fill:rnd()>.28?"#3fb950":"#d29922",opacity:.85},root);}
+   // prober needles
+   for(let i=0;i<3;i++){const nx=cx-40+i*40;
+     el("path",{d:`M ${nx} 40 L ${nx} 96`,stroke:"#4aa8ff","stroke-width":2.5,class:"g-beam",style:`animation-delay:${i*.3}s`},root);
+     el("rect",{x:nx-3,y:92,width:6,height:14,fill:"#9aa7b8"},root);}
+   txt(cx,36,"probe needles touch every pad",{fill:"#4aa8ff","font-size":12},root);
+   txt(cx,268,"green = good die · amber = fail → marked, never packaged",{fill:"#8b98a9","font-size":12},root);
+ },
+ pack(root){
+   const cs=crossSection(root,{x:220,w:300});
+   // thinned wafer
+   el("rect",{x:cs.x,y:cs.y-6,width:cs.w,height:6,fill:"#5a6b84",class:"g-pulse"},root);
+   txt(cs.x+cs.w/2,cs.y+30,"back-grind to final thinness",{fill:"#8b98a9","font-size":11},root);
+   // dicing lanes
+   for(let i=0;i<8;i++) el("line",{x1:cs.x+18+i*36,y1:cs.y-6,x2:cs.x+18+i*36,y2:cs.y,stroke:"#0a0e14","stroke-width":2},root);
+   txt(cs.x+cs.w/2,cs.y-20,"dice into individual dies",{fill:"#8b98a9","font-size":11},root);
+   // package stack
+   const px=760,py=110;
+   for(let i=0;i<4;i++) el("rect",{x:px,y:py+i*26,width:180,height:20,rx:3,fill:"#1a2333",stroke:"#7c5cff","stroke-width":1.5,class:"g-fall",style:`animation-delay:${i*.15}s`},root);
+   el("rect",{x:px+20,y:py+110,width:140,height:16,rx:3,fill:"#232c3a",stroke:"#4aa8ff"},root);
+   for(let i=0;i<9;i++) el("circle",{cx:px+28+i*16,cy:py+134,r:3.5,fill:"#d98e4a"},root);
+   txt(px+90,py-16,"DRAM dies stacked (TSV) → HBM",{fill:"#e6edf3","font-size":12},root);
+   txt(px+90,py+160,"NAND BGA packages",{fill:"#8b98a9","font-size":12},root);
+ }
+};
+
+/* ============ litho loop state ============ */
+const lithoPhases=[
+ {t:"① Photoresist spin",d:"Spin-coat PR over the wafer; soft bake."},
+ {t:"② Exposure",d:"Scanner projects the mask pattern through the lens; latent image in the resist."},
+ {t:"③ Develop",d:"Develop bath dissolves exposed (or unexposed) regions — pattern now in resist."},
+ {t:"④ Etch transfer",d:"Plasma etch transfers the resist pattern into the layer below; ash the resist."},
+ {t:"⑤ PR strip",d:"Strip remaining resist clean — surface ready for measurement."},
+ {t:"⑥ Metrology",d:"CD-SEM measures critical dimension, overlay tool checks alignment, ellipsometry checks film thickness."}
+];
+let lithoIdx=0, lithoLayer=1, lithoTimer=null;
+
+/* ============ render ============ */
+let cur=0, playing=false, playTimer=null;
+function renderDetail(){
+  const root=$("detailRoot");
+  root.innerHTML="";
+  scenes[steps[cur].scene](root);
+  if(steps[cur].loop){
+    lithoIdx=0;lithoLayer=1;
+    clearInterval(lithoTimer);
+    lithoTimer=setInterval(()=>{
+      lithoIdx=(lithoIdx+1)%lithoPhases.length;
+      if(lithoIdx===0) lithoLayer=lithoLayer>=5?1:lithoLayer+1;
+      paintLitho();
+    },1600);
+    paintLitho();
+  } else {
+    clearInterval(lithoTimer);
+    $("subphase").textContent="";
   }
 }
-fillStack('stack',18,150); fillStack('stack2',18,120); fillStack('stack3',18,120);
-
-// word lines on step 6
-(function(){const g=document.getElementById('wl');let y=30;for(let i=0;i<9;i++){const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',-6);r.setAttribute('y',y);r.setAttribute('width',132);r.setAttribute('height',3);r.setAttribute('fill','#c98a5b');r.setAttribute('opacity','.8');g.appendChild(r);y+=13;}})();
-
-// die map on step 7 (seeded so it renders identically each load)
-(function(){let s=42;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};const g=document.getElementById('die');for(let i=0;i<40;i++){const a=rnd()*Math.PI*2,rr=rnd()*44;const x=Math.cos(a)*rr,y=60+Math.sin(a)*rr;const ok=rnd()>.3;const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',x-3);r.setAttribute('y',y-3);r.setAttribute('width',6);r.setAttribute('height',6);r.setAttribute('fill',ok?'#3fb950':'#d29922');r.setAttribute('opacity','.9');g.appendChild(r);}})();
-
-// solder balls on step 8
-(function(){const g=document.getElementById('balls');for(let i=0;i<10;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',12+i*11);c.setAttribute('cy',86);c.setAttribute('r',3);c.setAttribute('fill','#c98a5b');g.appendChild(c);}})();
-
-// rail chips
-steps.forEach((s,i)=>{const c=document.createElement('div');c.className='chip';c.textContent=(i+1)+'. '+s.t;c.onclick=()=>{go(i);stop();};rail.appendChild(c);});
-
-function render(){
-  scene.forEach(el=>{const on=+el.dataset.step===cur;el.classList.toggle('show',on);});
-  document.getElementById('stepnum').textContent='STEP '+(cur+1)+'/'+steps.length;
-  document.getElementById('steptitle').textContent=steps[cur].t;
-  document.getElementById('stepdesc').textContent=steps[cur].d;
-  document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('on',i===cur));
-  document.getElementById('prog').style.width=((cur+1)/steps.length*100)+'%';
+function paintLitho(){
+  document.querySelectorAll("#detailRoot [data-ph]").forEach(g=>{
+    const on=+g.dataset.ph===lithoIdx;
+    g.style.opacity=on?1:.22;
+  });
+  $("subphase").textContent=`${lithoPhases[lithoIdx].t}  ·  layer ${lithoLayer}/5 (loops forever)  —  `;
+  $("stepdesc").textContent=lithoPhases[lithoIdx].d;
 }
-function go(i){cur=(i+steps.length)%steps.length;render();}
+function render(){
+  const st=steps[cur];
+  $("stepnum").textContent=`STEP ${cur+1}/${steps.length}`;
+  $("steptitle").textContent=st.t;
+  $("steptool").textContent=st.tool;
+  if(!st.loop) $("stepdesc").innerHTML=st.d;
+  document.querySelectorAll("#stations .st").forEach((g,i)=>{
+    g.classList.toggle("on",i===cur);
+    g.classList.toggle("done",i<cur);
+  });
+  document.querySelectorAll(".chip").forEach((c,i)=>c.classList.toggle("on",i===cur));
+  $("prog").style.width=((cur+1)/steps.length*100)+"%";
+  const p=stPos(cur);
+  $("waferDot").style.transform=`translate(${p.x}px,${p.y}px)`;
+  renderDetail();
+}
+function go(i){cur=((i%steps.length)+steps.length)%steps.length;render();}
 function next(){go(cur+1);} function prev(){go(cur-1);}
-function play(){if(playing){stop();return;}playing=true;document.getElementById('play').textContent='❚❚ Pause';timer=setInterval(()=>{if(cur===steps.length-1){stop();}else{next();}},2600);}
-function stop(){playing=false;clearInterval(timer);document.getElementById('play').textContent='▶ Play';}
+function play(){
+  if(playing){stop();return;}
+  playing=true;$("play").textContent="❚❚ Pause";
+  playTimer=setInterval(()=>{if(cur===steps.length-1){stop();}else next();},5000);
+}
+function stop(){playing=false;clearInterval(playTimer);$("play").textContent="▶ Play";}
 
-document.getElementById('next').onclick=()=>{next();stop();};
-document.getElementById('prev').onclick=()=>{prev();stop();};
-document.getElementById('play').onclick=play;
-document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){next();stop();}if(e.key==='ArrowLeft'){prev();stop();}if(e.key===' '){e.preventDefault();play();}});
+/* rail */
+steps.forEach((s,i)=>{const c=document.createElement("div");c.className="chip";c.textContent=(i+1)+". "+s.t;c.onclick=()=>{go(i);stop();};$("rail").appendChild(c);});
+
+$("next").onclick=()=>{next();stop();};
+$("prev").onclick=()=>{prev();stop();};
+$("play").onclick=play;
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"){next();stop();}
+  if(e.key==="ArrowLeft"){prev();stop();}
+  if(e.key===" "){e.preventDefault();play();}
+});
 render();
 </script>
 </body>
